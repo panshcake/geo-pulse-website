@@ -1529,13 +1529,15 @@
           <div class="form-error" id="err-social">Please enter a valid social media profile URL (starting with http:// or https://).</div>
         </div>
 
-        <button class="btn btn-primary" type="submit" style="width:100%;margin-top:6px;">
+        <div class="form-error" id="err-submit" style="margin-bottom:10px;"></div>
+
+        <button class="btn btn-primary" id="lead-submit-btn" type="submit" style="width:100%;margin-top:6px;">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
             <polyline points="7 10 12 15 17 10"></polyline>
             <line x1="12" y1="15" x2="12" y2="3"></line>
           </svg>
-          Submit &amp; Download ZIP
+          <span id="lead-submit-text">Submit &amp; Download ZIP</span>
         </button>
       </form>
     </div>
@@ -1769,16 +1771,63 @@
       return valid ? { name: nameVal, email: emailVal, social: socialVal } : null;
     }
 
-    leadForm.addEventListener("submit", (e) => {
+    const FORMSPREE_ENDPOINT = "https://formspree.io/f/xvkaeoag";
+    const leadSubmitBtn = document.getElementById("lead-submit-btn");
+    const leadSubmitText = document.getElementById("lead-submit-text");
+    const errSubmit = document.getElementById("err-submit");
+
+    leadForm.addEventListener("submit", async (e) => {
       e.preventDefault();
+      errSubmit.textContent = "";
+      errSubmit.classList.remove("visible");
+
       const lead = validateLeadFields();
       if (!lead) return;
-      submittedLead = lead;
+
+      leadSubmitBtn.disabled = true;
+      leadSubmitBtn.style.opacity = "0.7";
+      leadSubmitText.textContent = "Submitting...";
+
       try {
-        localStorage.setItem("geo_pulse_lead_v1", JSON.stringify(lead));
-      } catch (_) {}
-      closeDownloadModal();
-      triggerZipDownload(lead.name);
+        const res = await fetch(FORMSPREE_ENDPOINT, {
+          method: "POST",
+          headers: {
+            "Accept": "application/json",
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            name: lead.name,
+            email: lead.email,
+            social_profile: lead.social,
+            source: "GEO Pulse Download Gate"
+          })
+        });
+
+        if (!res.ok) {
+          let msg = "Could not submit your details. Please try again.";
+          try {
+            const data = await res.json();
+            if (data && Array.isArray(data.errors) && data.errors.length) {
+              msg = data.errors.map((err) => err.message).join(", ");
+            }
+          } catch (_) {}
+          throw new Error(msg);
+        }
+
+        submittedLead = lead;
+        try {
+          localStorage.setItem("geo_pulse_lead_v1", JSON.stringify(lead));
+        } catch (_) {}
+        closeDownloadModal();
+        triggerZipDownload(lead.name);
+      } catch (err) {
+        errSubmit.textContent = err && err.message ? err.message : "Network error. Please try again.";
+        errSubmit.classList.add("visible");
+      } finally {
+        leadSubmitBtn.disabled = false;
+        leadSubmitBtn.style.opacity = "1";
+        leadSubmitText.textContent = "Submit & Download ZIP";
+      }
     });
 
     document.querySelectorAll(".js-download-zip").forEach((btn) => {
