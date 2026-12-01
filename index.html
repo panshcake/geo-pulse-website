@@ -1540,6 +1540,23 @@
           <span id="lead-submit-text">Submit &amp; Download ZIP</span>
         </button>
       </form>
+
+      <div id="download-ready-box" style="display:none;text-align:center;padding-top:6px;">
+        <p style="font-size:13.5px;color:var(--text-dim);margin-bottom:16px;">
+          Thank you! Your download should start automatically. If your browser blocked the automatic download, click the button below:
+        </p>
+        <a id="direct-zip-link" class="btn btn-primary" href="#top" download="GEO-Pulse-v1.0.zip" style="width:100%;margin-bottom:10px;">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          Download GEO-Pulse-v1.0.zip
+        </a>
+        <button class="btn btn-secondary" id="ready-close-btn" type="button" style="width:100%;padding:10px;font-size:13px;">
+          Done
+        </button>
+      </div>
     </div>
   </div>
 
@@ -1674,20 +1691,31 @@
       window.__toastTimer = setTimeout(() => toast.classList.remove("show"), 4200);
     }
 
-    function triggerZipDownload(userName) {
+    let cachedZipBlobUrl = null;
+    function getZipBlobUrl() {
+      if (cachedZipBlobUrl) return cachedZipBlobUrl;
       const zipEntries = {};
       for (const [filename, b64] of Object.entries(EXT_FILES_B64)) {
         zipEntries[`geo-pulse-auditor/${filename}`] = b64ToUint8Array(b64);
       }
       const blob = buildZipBlob(zipEntries);
-      const url = URL.createObjectURL(blob);
+      cachedZipBlobUrl = URL.createObjectURL(blob);
+      return cachedZipBlobUrl;
+    }
+
+    function triggerZipDownload(userName, btnEl) {
+      const url = getZipBlobUrl();
       const a = document.createElement("a");
       a.href = url;
       a.download = "GEO-Pulse-v1.0.zip";
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      if (btnEl) {
+        const origHtml = btnEl.innerHTML;
+        btnEl.textContent = "Downloaded ✓";
+        setTimeout(() => { btnEl.innerHTML = origHtml; }, 2000);
+      }
       const greeting = userName ? `Thanks, ${userName}! ` : "";
       showToast(`${greeting}GEO-Pulse-v1.0.zip downloaded! Extract it and load into chrome://extensions.`);
     }
@@ -1708,9 +1736,27 @@
     const errEmail = document.getElementById("err-email");
     const errSocial = document.getElementById("err-social");
 
+    const downloadReadyBox = document.getElementById("download-ready-box");
+    const directZipLink = document.getElementById("direct-zip-link");
+    const modalTitleEl = document.getElementById("modal-title");
+    const modalSubEl = document.querySelector(".modal-sub");
+
     function openDownloadModal() {
+      leadForm.style.display = "block";
+      downloadReadyBox.style.display = "none";
+      modalTitleEl.textContent = "Unlock GEO-Pulse-v1.0.zip";
+      modalSubEl.style.display = "block";
       modal.classList.add("open");
       setTimeout(() => nameInput.focus(), 50);
+    }
+
+    function showDownloadReady(userName) {
+      directZipLink.href = getZipBlobUrl();
+      leadForm.style.display = "none";
+      modalSubEl.style.display = "none";
+      modalTitleEl.textContent = userName ? `You're All Set, ${userName}!` : "Download Ready";
+      downloadReadyBox.style.display = "block";
+      modal.classList.add("open");
     }
 
     function closeDownloadModal() {
@@ -1718,6 +1764,7 @@
     }
 
     document.getElementById("modal-close-btn").addEventListener("click", closeDownloadModal);
+    document.getElementById("ready-close-btn").addEventListener("click", closeDownloadModal);
     modal.addEventListener("click", (e) => {
       if (e.target === modal) closeDownloadModal();
     });
@@ -1818,7 +1865,7 @@
         try {
           localStorage.setItem("geo_pulse_lead_v1", JSON.stringify(lead));
         } catch (_) {}
-        closeDownloadModal();
+        showDownloadReady(lead.name);
         triggerZipDownload(lead.name);
       } catch (err) {
         errSubmit.textContent = err && err.message ? err.message : "Network error. Please try again.";
@@ -1833,7 +1880,7 @@
     document.querySelectorAll(".js-download-zip").forEach((btn) => {
       btn.addEventListener("click", () => {
         if (submittedLead && submittedLead.name && submittedLead.email && submittedLead.social) {
-          triggerZipDownload(submittedLead.name);
+          triggerZipDownload(submittedLead.name, btn);
         } else {
           openDownloadModal();
         }
