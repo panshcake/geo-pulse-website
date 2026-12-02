@@ -910,6 +910,81 @@
     .form-error.visible {
       display: block;
     }
+    .step-progress {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .step-bar {
+      flex: 1;
+      height: 4px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.1);
+      transition: background 0.2s ease;
+    }
+    .step-bar.active {
+      background: linear-gradient(90deg, #6366f1, #10b981);
+    }
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .choice-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(5, 8, 17, 0.72);
+      color: var(--text-dim);
+      font-family: var(--sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.16s ease;
+    }
+    .choice-card:hover {
+      border-color: rgba(129, 140, 248, 0.45);
+      color: var(--text);
+      background: rgba(99, 102, 241, 0.08);
+    }
+    .choice-card.selected {
+      border-color: #818cf8;
+      background: rgba(99, 102, 241, 0.2);
+      color: #fff;
+      box-shadow: inset 0 0 0 1px rgba(129, 140, 248, 0.35);
+    }
+    .choice-radio {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid var(--text-muted);
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      transition: all 0.16s ease;
+    }
+    .choice-card.selected .choice-radio {
+      border-color: #34d399;
+      background: #10b981;
+    }
+    .choice-card.selected .choice-radio::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #050811;
+    }
+    .modal-btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+    }
 
     /* Toast */
     .toast {
@@ -1495,15 +1570,87 @@
     </div>
   </footer>
 
-  <!-- Mandatory Download Gate Modal -->
+  <!-- Mandatory 3-Step Download Gate Modal -->
   <div class="modal-backdrop" id="download-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal-card">
       <button class="modal-close" id="modal-close-btn" type="button" aria-label="Close modal">&times;</button>
-      <div class="modal-eyebrow">Required Before Download</div>
-      <h3 id="modal-title">Unlock GEO-Pulse-v1.0.zip</h3>
-      <p class="modal-sub">Please fill in all three fields below to start your download.</p>
+      <div class="modal-eyebrow" id="modal-eyebrow">Step 1 of 3 · Quick Question</div>
+      <h3 id="modal-title">Why are you downloading GEO Pulse?</h3>
+      <p class="modal-sub" id="modal-sub">Select the option that best describes your use case.</p>
 
-      <form id="lead-form" novalidate>
+      <div class="step-progress" id="step-progress">
+        <div class="step-bar active" id="prog-1"></div>
+        <div class="step-bar" id="prog-2"></div>
+        <div class="step-bar" id="prog-3"></div>
+      </div>
+
+      <!-- Step 1: Use Case -->
+      <div id="gate-step-1">
+        <div class="choice-grid" id="purpose-grid">
+          <button class="choice-card" type="button" data-value="Personal">
+            <span class="choice-radio"></span>
+            <span>Personal</span>
+          </button>
+          <button class="choice-card" type="button" data-value="Professional">
+            <span class="choice-radio"></span>
+            <span>Professional</span>
+          </button>
+          <button class="choice-card" type="button" data-value="Educational">
+            <span class="choice-radio"></span>
+            <span>Educational</span>
+          </button>
+          <button class="choice-card" type="button" data-value="Others">
+            <span class="choice-radio"></span>
+            <span>Others</span>
+          </button>
+        </div>
+        <div class="form-error" id="err-purpose" style="margin-bottom:10px;">Please select why you are downloading GEO Pulse.</div>
+        <button class="btn btn-primary" id="step1-next-btn" type="button" style="width:100%;padding:12px 20px;">
+          Continue →
+        </button>
+      </div>
+
+      <!-- Step 2: Referral Source -->
+      <div id="gate-step-2" style="display:none;">
+        <div class="choice-grid" id="referral-grid">
+          <button class="choice-card" type="button" data-value="LinkedIn">
+            <span class="choice-radio"></span>
+            <span>LinkedIn</span>
+          </button>
+          <button class="choice-card" type="button" data-value="Instagram">
+            <span class="choice-radio"></span>
+            <span>Instagram</span>
+          </button>
+          <button class="choice-card" type="button" data-value="Facebook">
+            <span class="choice-radio"></span>
+            <span>Facebook</span>
+          </button>
+          <button class="choice-card" type="button" data-value="Git Hub">
+            <span class="choice-radio"></span>
+            <span>Git Hub</span>
+          </button>
+          <button class="choice-card" type="button" data-value="Friends">
+            <span class="choice-radio"></span>
+            <span>Friends</span>
+          </button>
+          <button class="choice-card" type="button" data-value="AI">
+            <span class="choice-radio"></span>
+            <span>AI</span>
+          </button>
+          <button class="choice-card" type="button" data-value="Others" style="grid-column: span 2;">
+            <span class="choice-radio"></span>
+            <span>Others</span>
+          </button>
+        </div>
+        <div class="form-error" id="err-referral" style="margin-bottom:10px;">Please select how you heard about GEO Pulse.</div>
+        <div class="modal-btn-row">
+          <button class="btn btn-secondary" id="step2-back-btn" type="button" style="padding:12px 16px;">← Back</button>
+          <button class="btn btn-primary" id="step2-next-btn" type="button" style="flex:1;padding:12px 20px;">Continue →</button>
+        </div>
+      </div>
+
+      <!-- Step 3: Main Details Form -->
+      <form id="lead-form" novalidate style="display:none;">
         <div class="form-group">
           <label class="form-label" for="lead-name">
             <span>Full Name<span class="req-star">*</span></span>
@@ -1521,6 +1668,14 @@
         </div>
 
         <div class="form-group">
+          <label class="form-label" for="lead-org">
+            <span>Organisation (can also mention Freelancer)<span class="req-star">*</span></span>
+          </label>
+          <input class="form-input" id="lead-org" name="organisation" type="text" placeholder="e.g., Acme Corp or Freelancer" required autocomplete="organization" />
+          <div class="form-error" id="err-org">Please enter your organisation name or write Freelancer.</div>
+        </div>
+
+        <div class="form-group">
           <label class="form-label" for="lead-social">
             <span>Social Media Profile Link<span class="req-star">*</span></span>
           </label>
@@ -1531,14 +1686,17 @@
 
         <div class="form-error" id="err-submit" style="margin-bottom:10px;"></div>
 
-        <button class="btn btn-primary" id="lead-submit-btn" type="submit" style="width:100%;margin-top:6px;">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-            <polyline points="7 10 12 15 17 10"></polyline>
-            <line x1="12" y1="15" x2="12" y2="3"></line>
-          </svg>
-          <span id="lead-submit-text">Submit &amp; Download ZIP</span>
-        </button>
+        <div class="modal-btn-row">
+          <button class="btn btn-secondary" id="step3-back-btn" type="button" style="padding:12px 16px;">← Back</button>
+          <button class="btn btn-primary" id="lead-submit-btn" type="submit" style="flex:1;padding:12px 20px;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span id="lead-submit-text">Submit &amp; Download ZIP</span>
+          </button>
+        </div>
       </form>
 
       <div id="download-ready-box" style="display:none;text-align:center;padding-top:6px;">
@@ -1720,40 +1878,87 @@
       showToast(`${greeting}GEO-Pulse-v1.0.zip downloaded! Extract it and load into chrome://extensions.`);
     }
 
-    // Mandatory Download Gate (Name, Email, Social Media Profile Link)
+    // Mandatory 3-Step Download Gate
     let submittedLead = null;
     try {
-      const saved = localStorage.getItem("geo_pulse_lead_v1");
+      const saved = localStorage.getItem("geo_pulse_lead_v2");
       if (saved) submittedLead = JSON.parse(saved);
     } catch (_) {}
 
     const modal = document.getElementById("download-modal");
+    const modalEyebrow = document.getElementById("modal-eyebrow");
+    const modalTitleEl = document.getElementById("modal-title");
+    const modalSubEl = document.getElementById("modal-sub");
+    const stepProgress = document.getElementById("step-progress");
+    const prog1 = document.getElementById("prog-1");
+    const prog2 = document.getElementById("prog-2");
+    const prog3 = document.getElementById("prog-3");
+
+    const gateStep1 = document.getElementById("gate-step-1");
+    const gateStep2 = document.getElementById("gate-step-2");
     const leadForm = document.getElementById("lead-form");
+    const downloadReadyBox = document.getElementById("download-ready-box");
+    const directZipLink = document.getElementById("direct-zip-link");
+
+    const errPurpose = document.getElementById("err-purpose");
+    const errReferral = document.getElementById("err-referral");
     const nameInput = document.getElementById("lead-name");
     const emailInput = document.getElementById("lead-email");
+    const orgInput = document.getElementById("lead-org");
     const socialInput = document.getElementById("lead-social");
     const errName = document.getElementById("err-name");
     const errEmail = document.getElementById("err-email");
+    const errOrg = document.getElementById("err-org");
     const errSocial = document.getElementById("err-social");
 
-    const downloadReadyBox = document.getElementById("download-ready-box");
-    const directZipLink = document.getElementById("direct-zip-link");
-    const modalTitleEl = document.getElementById("modal-title");
-    const modalSubEl = document.querySelector(".modal-sub");
+    let selectedPurpose = "";
+    let selectedReferral = "";
+
+    function showGateStep(stepNum) {
+      gateStep1.style.display = stepNum === 1 ? "block" : "none";
+      gateStep2.style.display = stepNum === 2 ? "block" : "none";
+      leadForm.style.display = stepNum === 3 ? "block" : "none";
+      downloadReadyBox.style.display = "none";
+      stepProgress.style.display = "flex";
+
+      prog1.classList.toggle("active", stepNum >= 1);
+      prog2.classList.toggle("active", stepNum >= 2);
+      prog3.classList.toggle("active", stepNum >= 3);
+
+      if (stepNum === 1) {
+        modalEyebrow.textContent = "Step 1 of 3 · Purpose";
+        modalTitleEl.textContent = "Why are you downloading GEO Pulse?";
+        modalSubEl.textContent = "Select the option that best describes your use case.";
+        modalSubEl.style.display = "block";
+      } else if (stepNum === 2) {
+        modalEyebrow.textContent = "Step 2 of 3 · Discovery";
+        modalTitleEl.textContent = "Where did you hear about GEO Pulse?";
+        modalSubEl.textContent = "Let us know how you found this tool.";
+        modalSubEl.style.display = "block";
+      } else if (stepNum === 3) {
+        modalEyebrow.textContent = "Step 3 of 3 · Your Details";
+        modalTitleEl.textContent = "Unlock GEO-Pulse-v1.0.zip";
+        modalSubEl.textContent = "All fields below are mandatory before downloading.";
+        modalSubEl.style.display = "block";
+        setTimeout(() => nameInput.focus(), 50);
+      }
+    }
 
     function openDownloadModal() {
-      leadForm.style.display = "block";
-      downloadReadyBox.style.display = "none";
-      modalTitleEl.textContent = "Unlock GEO-Pulse-v1.0.zip";
-      modalSubEl.style.display = "block";
+      errPurpose.classList.remove("visible");
+      errReferral.classList.remove("visible");
+      showGateStep(1);
       modal.classList.add("open");
-      setTimeout(() => nameInput.focus(), 50);
     }
 
     function showDownloadReady(userName) {
       directZipLink.href = getZipBlobUrl();
+      gateStep1.style.display = "none";
+      gateStep2.style.display = "none";
       leadForm.style.display = "none";
+      stepProgress.style.display = "none";
       modalSubEl.style.display = "none";
+      modalEyebrow.textContent = "Unlocked";
       modalTitleEl.textContent = userName ? `You're All Set, ${userName}!` : "Download Ready";
       downloadReadyBox.style.display = "block";
       modal.classList.add("open");
@@ -1774,10 +1979,47 @@
       }
     });
 
+    document.querySelectorAll("#purpose-grid .choice-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        document.querySelectorAll("#purpose-grid .choice-card").forEach((c) => c.classList.remove("selected"));
+        card.classList.add("selected");
+        selectedPurpose = card.dataset.value;
+        errPurpose.classList.remove("visible");
+      });
+    });
+
+    document.querySelectorAll("#referral-grid .choice-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        document.querySelectorAll("#referral-grid .choice-card").forEach((c) => c.classList.remove("selected"));
+        card.classList.add("selected");
+        selectedReferral = card.dataset.value;
+        errReferral.classList.remove("visible");
+      });
+    });
+
+    document.getElementById("step1-next-btn").addEventListener("click", () => {
+      if (!selectedPurpose) {
+        errPurpose.classList.add("visible");
+        return;
+      }
+      showGateStep(2);
+    });
+
+    document.getElementById("step2-back-btn").addEventListener("click", () => showGateStep(1));
+    document.getElementById("step2-next-btn").addEventListener("click", () => {
+      if (!selectedReferral) {
+        errReferral.classList.add("visible");
+        return;
+      }
+      showGateStep(3);
+    });
+    document.getElementById("step3-back-btn").addEventListener("click", () => showGateStep(2));
+
     function validateLeadFields() {
       let valid = true;
       const nameVal = nameInput.value.trim();
       const emailVal = emailInput.value.trim();
+      const orgVal = orgInput.value.trim();
       const socialVal = socialInput.value.trim();
 
       if (nameVal.length < 2) {
@@ -1799,6 +2041,15 @@
         errEmail.classList.remove("visible");
       }
 
+      if (orgVal.length < 2) {
+        orgInput.classList.add("invalid");
+        errOrg.classList.add("visible");
+        valid = false;
+      } else {
+        orgInput.classList.remove("invalid");
+        errOrg.classList.remove("visible");
+      }
+
       let socialOk = false;
       try {
         const parsed = new URL(socialVal);
@@ -1815,7 +2066,14 @@
         errSocial.classList.remove("visible");
       }
 
-      return valid ? { name: nameVal, email: emailVal, social: socialVal } : null;
+      return valid ? {
+        use_purpose: selectedPurpose,
+        referral_source: selectedReferral,
+        name: nameVal,
+        email: emailVal,
+        organisation: orgVal,
+        social: socialVal
+      } : null;
     }
 
     const FORMSPREE_ENDPOINT = "https://formspree.io/f/xvkaeoag";
@@ -1843,8 +2101,11 @@
             "Content-Type": "application/json"
           },
           body: JSON.stringify({
+            use_purpose: lead.use_purpose,
+            referral_source: lead.referral_source,
             name: lead.name,
             email: lead.email,
+            organisation: lead.organisation,
             social_profile: lead.social,
             source: "GEO Pulse Download Gate"
           })
@@ -1863,7 +2124,7 @@
 
         submittedLead = lead;
         try {
-          localStorage.setItem("geo_pulse_lead_v1", JSON.stringify(lead));
+          localStorage.setItem("geo_pulse_lead_v2", JSON.stringify(lead));
         } catch (_) {}
         showDownloadReady(lead.name);
         triggerZipDownload(lead.name);
@@ -1879,7 +2140,15 @@
 
     document.querySelectorAll(".js-download-zip").forEach((btn) => {
       btn.addEventListener("click", () => {
-        if (submittedLead && submittedLead.name && submittedLead.email && submittedLead.social) {
+        if (
+          submittedLead &&
+          submittedLead.use_purpose &&
+          submittedLead.referral_source &&
+          submittedLead.name &&
+          submittedLead.email &&
+          submittedLead.organisation &&
+          submittedLead.social
+        ) {
           triggerZipDownload(submittedLead.name, btn);
         } else {
           openDownloadModal();
